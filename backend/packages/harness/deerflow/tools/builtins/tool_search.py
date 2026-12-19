@@ -69,7 +69,7 @@ def _compile_catalog_regex(pattern: str) -> regex.Pattern[str]:
         # Keep Python re's accepted syntax and invalid-pattern literal fallback;
         # do not accidentally enable regex-only features such as recursion.
         re.compile(pattern, re.IGNORECASE)
-    except re.error:
+    except (re.error, ValueError):
         pattern = re.escape(pattern)
     except (RecursionError, OverflowError) as exc:
         raise ToolSearchLimitError("Regex compilation exceeds the supported query budget.") from exc

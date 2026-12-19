@@ -86,13 +86,15 @@ def test_search_regex_on_description(catalog):
 def test_search_invalid_regex_falls_back_to_literal():
     @as_tool
     def calc(expr: str) -> str:
-        "Compute sum(a, b) style expressions."
+        "Compute sum(a, b) style expressions. Example pattern: (?a)(?u)sum."
         return expr
 
     cat = DeferredToolCatalog((calc, alpha_search))
     # "sum(" is an invalid regex (unbalanced paren). search() must not raise; it
     # falls back to a literal match, which finds calc's "sum(" in its description.
     assert [t.name for t in cat.search("sum(")] == ["calc"]
+    # Separate ASCII and Unicode flag groups raise ValueError instead of re.error.
+    assert [t.name for t in cat.search("(?a)(?u)sum")] == ["calc"]
     # A literal with no match is deterministically empty (and still must not raise).
     assert cat.search("zzz(") == []
 
